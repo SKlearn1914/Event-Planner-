@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Event Planner — Budget Estimator</title>
+  <meta name="description"
+    content="Event Planner with budget estimator, guest list, checklist, and printable event sheet." />
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <div class="brand">
+        <div class="logo">EP</div>
+        <div>
+          <h1>Event Planner — Budget Estimator</h1>
+          <p class="lead">Guest list • Expense estimate • Checklist • Remaining budget visualization</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="exportJsonBtn" class="btn small">Export JSON</button>
+        <button id="importJsonBtn" class="btn ghost small">Import JSON</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none" />
+        <button id="printBtn" class="btn small">Print Event Sheet</button>
+        <button id="clearBtn" class="btn warn small">Clear All</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- LEFT: Controls -->
+      <aside class="panel">
+        <h3>Event Settings</h3>
+        <label>Event name</label>
+        <input id="eventName" placeholder="e.g., Birthday Bash — John" type="text" />
+
+        <label>Total Budget (Rs)</label>
+        <input id="totalBudget" type="number" min="0" step="1" placeholder="Enter total budget" />
+
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button id="setBudget" class="btn small">Set / Update Budget</button>
+          <button id="useSample" class="btn ghost small">Load Sample</button>
+        </div>
+
+        <hr style="margin:12px 0;border:0;border-top:1px solid rgba(15,23,36,0.04)" />
+
+        <h3>Add Expense</h3>
+        <label>Category</label>
+        <input id="expenseCat" type="text" placeholder="e.g., Food, Venue" />
+        <label>Amount (Rs)</label>
+        <input id="expenseAmt" type="number" min="0" step="0.01" />
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button id="addExpense" class="btn small">Add Expense</button>
+          <button id="clearExpenses" class="btn ghost small">Clear Expenses</button>
+        </div>
+
+        <hr style="margin:12px 0;border:0;border-top:1px solid rgba(15,23,36,0.04)" />
+
+        <h3>Guests</h3>
+        <label>Guest name</label>
+        <input id="guestName" type="text" placeholder="e.g., Ali" />
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button id="addGuest" class="btn small">Add Guest</button>
+          <button id="clearGuests" class="btn ghost small">Clear Guests</button>
+        </div>
+
+        <hr style="margin:12px 0;border:0;border-top:1px solid rgba(15,23,36,0.04)" />
+
+        <h3>Checklist</h3>
+        <label>Task</label>
+        <input id="taskName" type="text" placeholder="e.g., Arrange cake" />
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button id="addTask" class="btn small">Add Task</button>
+          <button id="clearTasks" class="btn ghost small">Clear Tasks</button>
+        </div>
+
+        <hr style="margin:12px 0;border:0;border-top:1px solid rgba(15,23,36,0.04)" />
+        <div>
+          <label>Notes</label>
+          <textarea id="notes" rows="4" placeholder="Optional notes..."></textarea>
+        </div>
+      </aside>
+
+      <!-- RIGHT: Dashboard -->
+      <section class="card">
+        <div class="section">
+          <div class="flex" style="justify-content:space-between;">
+            <div>
+              <h3 id="titleEvent">No event selected</h3>
+              <div class="muted" id="metaEvent">Set a name and budget to begin</div>
+            </div>
+            <div style="text-align:right">
+              <div class="muted">Budget</div>
+              <strong id="displayBudget">Rs 0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="section progress-wrap">
+          <div class="flex" style="justify-content:space-between;align-items:center">
+            <div>
+              <div class="muted">Spent / Remaining</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <strong id="spentText">Rs 0</strong>
+                <span class="muted"> / </span>
+                <strong id="remainingText">Rs 0</strong>
+              </div>
+            </div>
+            <div style="min-width:220px">
+              <div class="muted">Usage</div>
+              <div class="progress" aria-hidden><i id="progressBar"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section" style="display:grid;grid-template-columns:1fr 320px;gap:12px;align-items:start">
+          <div>
+            <h3>Expenses</h3>
+            <table id="expensesTable">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th style="width:130px">Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <aside>
+            <div class="kpi">
+              <div class="box">
+                <span class="muted">Total Spent</span>
+                <strong id="kpiSpent">Rs 0</strong>
+              </div>
+              <div class="box">
+                <span class="muted">Remaining</span>
+                <strong id="kpiRemain">Rs 0</strong>
+              </div>
+              <div class="box">
+                <span class="muted">Guests</span>
+                <strong id="kpiGuests">0</strong>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <h4 style="margin:8px 0">Checklist</h4>
+              <div id="tasksList" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="section">
+          <h3>Guest List</h3>
+          <div id="guestList" class="list"></div>
+        </div>
+
+        <div class="section">
+          <h3>Notes</h3>
+          <div class="muted" id="notesPreview">—</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Tip: Use "Print Event Sheet" to create a printable PDF of the event summary.
+    </footer>
+  </div>
+</body>
+
+</html>
